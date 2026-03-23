@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator Albume Foto</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .controls {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .control-group label {
+            font-weight: bold;
+            color: #555;
+            font-size: 0.9em;
+        }
+
+        input, select, button {
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: auto;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .photo-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+
+        .photo-info {
+            padding: 15px;
+        }
+
+        .photo-title {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .photo-description {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .stats {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .stats span {
+            font-weight: bold;
+            font-size: 1.5em;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 10px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            color: white;
+            font-size: 40px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📸 Generator Albume Foto</h1>
+        <p class="subtitle">Creează-ți propriul album foto digital</p>
+
+        <div class="controls">
+            <div class="control-group">
+                <label>📷 Titlu imagine</label>
+                <input type="text" id="photoTitle" placeholder="Ex: Apus de soare">
+            </div>
+            <div class="control-group">
+                <label>📝 Descriere</label>
+                <input type="text" id="photoDesc" placeholder="Descrierea imaginii">
+            </div>
+            <div class="control-group">
+                <label>🔗 URL imagine</label>
+                <input type="text" id="photoUrl" placeholder="https://exemplu.com/poza.jpg">
+            </div>
+            <div class="control-group">
+                <label>🎨 Categorie</label>
+                <select id="photoCategory">
+                    <option value="Toate">Toate categoriile</option>
+                    <option value="Natura">🌿 Natură</option>
+                    <option value="Oras">🏙️ Oraș</option>
+                    <option value="Animale">🐱 Animale</option>
+                    <option value="Arta">🎨 Artă</option>
+                </select>
+            </div>
+            <button onclick="addPhoto()">➕ Adaugă fotografie</button>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label>🔍 Filtrează după categorie</label>
+                <select id="filterCategory" onchange="filterGallery()">
+                    <option value="Toate">Toate categoriile</option>
+                    <option value="Natura">🌿 Natură</option>
+                    <option value="Oras">🏙️ Oraș</option>
+                    <option value="Animale">🐱 Animale</option>
+                    <option value="Arta">🎨 Artă</option>
+                </select>
+            </div>
+            <button onclick="clearGallery()">🗑️ Șterge toate fotografiile</button>
+        </div>
+
+        <div class="gallery" id="gallery"></div>
+
+        <div class="stats" id="stats">
+            📸 Total fotografii: <span id="totalPhotos">0</span>
+        </div>
+    </div>
+
+    <div class="modal" id="modal" onclick="closeModal()">
+        <span class="modal-close">&times;</span>
+        <img id="modalImage" src="" alt="">
+    </div>
+
+    <script>
+        let photos = [];
+
+        // Imagini implicite pentru exemplu
+        const defaultPhotos = [
+            {
+                title: "Apus de soare în munți",
+                description: "Priveliște spectaculoasă la apus",
+                url: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400",
+                category: "Natura"
+            },
+            {
+                title: "Times Square noaptea",
+                description: "Lumini și viață în inima New York-ului",
+                url: "https://images.unsplash.com/photo-1485871981521-5b1fd3805eee?w=400",
+                category: "Oras"
+            },
+            {
+                title: "Pisică drăgălașă",
+                description: "Mingi de blană fermecătoare",
+                url: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400",
+                category: "Animale"
+            },
+            {
+                title: "Pictură abstractă",
+                description: "Culori și emoții",
+                url: "https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=400",
+                category: "Arta"
+            },
+            {
+                title: "Pădure de toamnă",
+                description: "Frunze aurii și liniște",
+                url: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400",
+                category: "Natura"
+            },
+            {
+                title: "Podul Golden Gate",
+                description: "Simbolul San Francisco-ului",
+                url: "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=400",
+                category: "Oras"
+            }
+        ];
+
+        function loadDefaultPhotos() {
+            photos = [...defaultPhotos];
+            renderGallery();
+        }
+
+        function addPhoto() {
+            const title = document.getElementById('photoTitle').value;
+            const description = document.getElementById('photoDesc').value;
+            const url = document.getElementById('photoUrl').value;
+            const category = document.getElementById('photoCategory').value;
+
+            if (!title || !url) {
+                alert('Te rog completează titlul și URL-ul imaginii!');
+                return;
+            }
+
+            const newPhoto = {
+                title: title,
+                description: description || "Fără descriere",
+                url: url,
+                category: category
+            };
+
+            photos.push(newPhoto);
+            renderGallery();
+            
+            // Curăță câmpurile
+            document.getElementById('photoTitle').value = '';
+            document.getElementById('photoDesc').value = '';
+            document.getElementById('photoUrl').value = '';
+        }
+
+        function deletePhoto(index) {
+            photos.splice(index, 1);
+            renderGallery();
+        }
+
+        function filterGallery() {
+            renderGallery();
+        }
+
+        function clearGallery() {
+            if (confirm('Ești sigur că vrei să ștergi toate fotografiile?')) {
+                photos = [];
+                renderGallery();
+            }
+        }
+
+        function openModal(imageUrl) {
+            const modal = document.getElementById('modal');
+            const modalImage = document.getElementById('modalImage');
+            modalImage.src = imageUrl;
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            modal.classList.remove('active');
+        }
+
+        function renderGallery() {
+            const gallery = document.getElementById('gallery');
+            const filter = document.getElementById('filterCategory').value;
+            
+            let filteredPhotos = photos;
+            if (filter !== 'Toate') {
+                filteredPhotos = photos.filter(photo => photo.category === filter);
+            }
+
+            if (filteredPhotos.length === 0) {
+                gallery.innerHTML = `
+                    <div style="text-align: center; padding: 50px; color: #999;">
+                        📷 Nu există fotografii în această categorie. Adaugă câteva!
+                    </div>
+                `;
+            } else {
+                gallery.innerHTML = filteredPhotos.map((photo, index) => {
+                    const originalIndex = photos.findIndex(p => p === photo);
+                    return `
+                        <div class="photo-card" onclick="openModal('${photo.url}')">
+                            <img src="${photo.url}" alt="${photo.title}" onerror="this.src='https://via.placeholder.com/400x300?text=Imagine+indisponibilă'">
+                            <div class="photo-info">
+                                <div class="photo-title">${photo.title}</div>
+                                <div class="photo-description">${photo.description}</div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                                    <span style="background: #667eea; color: white; padding: 3px 8px; border-radius: 5px; font-size: 0.8em;">${photo.category}</span>
+                                    <button onclick="event.stopPropagation(); deletePhoto(${originalIndex})" style="background: #ff4757; padding: 5px 10px;">🗑️</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            document.getElementById('totalPhotos').innerText = photos.length;
+        }
+
+        // Închide modal cu ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // Încarcă imaginile implicite
+        loadDefaultPhotos();
+    </script>
+</body>
+</html>
+ls -la
